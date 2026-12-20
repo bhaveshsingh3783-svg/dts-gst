@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legal Policies — IndieOS GST Invoice Engine</title>
+  <meta name="description" content="Terms of Service, Privacy Policy, and Refund Policy for IndieOS GST Invoice Engine by Bhavesh Singh.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a1a; --bg-secondary: #111128; --bg-card: #161636;
+      --accent: #6c63ff; --accent-light: #8b83ff;
+      --text: #f0f0f5; --text-secondary: #a0a0b8; --text-muted: #6b6b80;
+      --border: rgba(255,255,255,0.06);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+      line-height: 1.8; overflow-x: hidden;
+    }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 16px 0;
+      backdrop-filter: blur(20px); background: rgba(10,10,26,0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-back { color: var(--accent-light); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+    .page-header { padding: 140px 0 60px; text-align: center; }
+    .page-header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; }
+    .page-header p { color: var(--text-secondary); font-size: 0.95rem; }
+    .legal-content { padding-bottom: 80px; }
+    .legal-content h2 {
+      font-size: 1.5rem; font-weight: 700; margin: 60px 0 20px; padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .legal-content h2:first-of-type { border-top: none; margin-top: 0; }
+    .legal-content h3 { font-size: 1.1rem; font-weight: 600; color: var(--accent-light); margin: 28px 0 12px; }
+    .legal-content p { color: var(--text-secondary); margin-bottom: 16px; font-size: 0.92rem; }
+    .legal-content ul { list-style: disc; margin-left: 20px; margin-bottom: 16px; }
+    .legal-content li { color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 8px; }
+    .effective-date {
+      display: inline-block; padding: 6px 16px; background: rgba(108,99,255,0.12);
+      border: 1px solid rgba(108,99,255,0.25); border-radius: 50px; font-size: 0.8rem;
+      color: var(--accent-light); margin-bottom: 32px;
+    }
+    footer {
+      padding: 40px 0; background: var(--bg-secondary); border-top: 1px solid var(--border);
+      text-align: center; font-size: 0.8rem; color: var(--text-muted);
+    }
+    footer a { color: var(--accent-light); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="index.html" class="nav-logo">Indie<span>OS</span></a>
+      <a href="index.html" class="nav-back">&larr; Back to Home</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1>Legal Policies</h1>
+    <p>Terms of Service, Privacy Policy, and Refund Policy</p>
+  </div>
+
+  <div class="container legal-content">
+    <div class="effective-date">Effective Date: 10 October 2026</div>
+
+    <!-- TERMS OF SERVICE -->
+    <h2 id="terms">Terms of Service</h2>
+
+    <h3>1. Product and scope</h3>
+    <p>IndieOS GST Invoice Engine is a Google Sheets and Google Apps Script product that can create invoice log entries, calculate a tax split using configured supplier/client state codes, generate PDF files in Google Drive, email generated PDFs using Gmail, and prepare a GSTR-1 JSON draft from invoice rows. The current product does not file returns, provide tax advice, or guarantee that generated documents or JSON meet every user's legal obligations.</p>
+
+    <h3>2. Eligibility, account, and permissions</h3>
+    <p>You are responsible for having authority to use the Google account and records you connect to the product. The script may require access to Sheets, Drive, Gmail, and the active Google account email for its stated functions. Review Google's authorization screens and the deployed script before granting access. Do not use the product with information you are not authorized to process.</p>
+
+    <h3>3. License</h3>
+    <p>Subject to payment and these terms, the provider grants the purchaser a limited, non-exclusive, non-transferable right to use the supplied copy for the purchaser's own business operations. The license is valid for <strong>1 year</strong> from the date of activation, as implemented in the product's license check system.</p>
+    <p>Do not redistribute or resell the product files or grant access beyond the license. Nothing in these terms transfers ownership of the provider's intellectual property. Applicable exceptions and mandatory rights are unaffected.</p>
+
+    <h3>4. User responsibilities and tax disclaimer</h3>
+    <p>You are responsible for the accuracy, review, retention, and lawful use of your records and outputs. Verify invoice details, tax rates, place of supply, eligibility, return data, and deadlines against current law and official sources. Test every export in the applicable official tool before use. Consult a qualified Chartered Accountant or other professional for advice. The product is not a substitute for professional advice or your own review.</p>
+
+    <h3>5. Availability, updates, and support</h3>
+    <p>The product depends on Google services, Apps Script quotas, account permissions, and third-party systems that the provider does not control. Support is provided on a best-effort basis via email. No specific uptime or response-time guarantees are made.</p>
+
+    <h3>6. Disclaimers and liability</h3>
+    <p>Except for rights and warranties that cannot be excluded under applicable law, the product is supplied subject to these terms. No guarantee is made that the product is error-free, uninterrupted, suitable for a particular tax position, or that generated output will be accepted by a government system.</p>
+    <p>To the maximum extent permitted by applicable law, the provider's liability for claims arising under or in connection with these terms is limited to the extent permitted by Indian law. Nothing in these terms limits liability for fraud, willful misconduct, or any matter that cannot legally be excluded.</p>
+
+    <h3>7. Suspension and termination</h3>
+    <p>The provider may suspend or terminate access if the purchaser breaches these terms, including redistribution or unauthorized sharing. Upon termination, the purchaser retains their existing copy of the Google Sheet but the license check will prevent continued use of gated features. Termination does not remove rights or remedies that applicable law protects.</p>
+
+    <h3>8. Governing law and disputes</h3>
+    <p>These terms are governed by the laws of India. Any dispute shall be subject to the exclusive jurisdiction of the competent courts in India.</p>
+
+    <!-- PRIVACY POLICY -->
+    <h2 id="privacy">Privacy Policy</h2>
+
+    <h3>1. Controller and contact</h3>
+    <p><strong>Data Controller:</strong> Bhavesh Singh, India<br>
+    <strong>Office Email:</strong> <a href="mailto:support@veyo.shop" style="color: var(--accent-light);">support@veyo.shop</a><br>
+    <strong>Founder Contact:</strong> <a href="mailto:bhaveshsingh3783@gmail.com" style="color: var(--accent-light);">bhaveshsingh3783@gmail.com</a><br>
+    <strong>Phone / WhatsApp:</strong> <a href="tel:+918269622993" style="color: #10b981;">+91 8269622993</a></p>
+
+    <h3>2. Information processed</h3>
+    <p>The provider may process account name and email, sign-in identifiers, license status when applicable, support correspondence, and voluntarily submitted feedback.</p>
+    <p>When you run the Apps Script, it accesses spreadsheet content needed for its functions, creates PDF files in Google Drive, may email a PDF through Gmail when you request it, and reads the active Google account email for its license check. The script's license records are stored in the workbook's LICENSES tab.</p>
+
+    <h3>3. Purposes and legal basis</h3>
+    <p>Information is processed for: order delivery and license administration, customer support, security and abuse prevention, and legal/accounting obligations. Marketing communications, if any, will be consent-based and include an unsubscribe mechanism.</p>
+
+    <h3>4. Sharing and processors</h3>
+    <ul>
+      <li><strong>Google Services:</strong> Google Sheets, Drive, Gmail, and Apps Script are used by the product. <a href="https://policies.google.com/privacy" style="color: var(--accent-light);">Google Privacy Policy</a></li>
+    </ul>
+    <p>Data is not sold to third parties. Sharing is limited to the processors listed above for the stated purposes.</p>
+
+    <h3>5. Retention and security</h3>
+    <p>Order and license records are retained for accounting and legal purposes as required by applicable law (typically up to 7 years for tax records in India). Support correspondence is retained for the duration needed to resolve the matter plus a reasonable archive period. You control access to your own Google files and should protect your account credentials.</p>
+
+    <h3>6. Rights and complaints</h3>
+    <p>You may request access to, correction of, or deletion of your personal data by contacting <a href="mailto:support@veyo.shop" style="color: var(--accent-light);">support@veyo.shop</a> or <a href="mailto:bhaveshsingh3783@gmail.com" style="color: var(--accent-light);">bhaveshsingh3783@gmail.com</a>. Identity may be verified before processing such requests. You may also lodge a complaint with the relevant data protection authority.</p>
+
+    <!-- REFUND POLICY -->
+    <h2 id="refund">Refund Policy</h2>
+
+    <h3>1. What is sold and delivery</h3>
+    <p>The purchase includes access to the IndieOS GST Invoice Engine Google Sheet (via a copy link) and the Apps Script code embedded within it. Delivery is by email or the post-purchase page containing access links. Delivery is considered complete when the purchaser can access the template copy link and supporting materials.</p>
+
+    <h3>2. Cancellation and refund eligibility</h3>
+    <p>This is a digital product. Due to the nature of digital goods, refunds are generally not provided once the product access has been delivered. However, if you experience a genuine technical defect that prevents the product from functioning as described, you may be eligible for a refund or replacement within <strong>7 days</strong> of purchase. Nothing in this policy limits mandatory consumer rights under applicable Indian law.</p>
+
+    <h3>3. Access or technical problems</h3>
+    <p>If you experience missing access, duplicate charges, or reproducible product defects, contact <a href="mailto:support@veyo.shop" style="color: var(--accent-light);">support@veyo.shop</a> or <a href="tel:+918269622993" style="color: #10b981;">+91 8269622993</a> with your order details and a description of the issue. We aim to respond within 48 hours and will work to restore access or provide a resolution.</p>
+
+    <h3>4. How refunds are handled</h3>
+    <p>For account or access issues, submit a request to <a href="mailto:support@veyo.shop" style="color: var(--accent-light);">support@veyo.shop</a>. Any approved remedy or refund, if applicable, will be handled directly through the support process.</p>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 IndieOS by Bhavesh Singh &middot; Office: <a href="mailto:support@veyo.shop">support@veyo.shop</a> &middot; Phone: <a href="tel:+918269622993">+91 8269622993</a> &middot; <a href="index.html">Home</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IndieOS Compliance OS — GST Invoicing & GSTR-1 Engine for Indian Freelancers</title>
+  <meta name="description" content="IndieOS by Veyo (veyo.shop): Built by Bhavesh Singh. Google Sheets + Apps Script GST invoice generator, automated CGST/SGST/IGST tax splits, Drive PDF exports, Gmail sending, and GSTR-1 JSON drafts.">
+  <meta name="keywords" content="GST Invoice Google Sheets, GSTR-1 JSON Generator, Section 44ADA Calculator, Indian Freelancer Tax, IndieOS, veyo.shop">
+  <meta name="author" content="Bhavesh Singh">
+
+  <meta property="og:title" content="IndieOS Compliance OS — GST Invoicing in Google Sheets">
+  <meta property="og:description" content="Automated GST invoicing, 1-click PDF creation, client emails, and GSTR-1 JSON preparation for Indian service professionals. Built by Bhavesh Singh.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://veyo.shop">
+  <meta property="og:image" content="https://veyo.shop/cover.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-base: #0B0B0C;
+      --bg-surface: #121214;
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #06b6d4;
+      --success: #10b981;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #475569;
+      --border-light: rgba(255, 255, 255, 0.06);
+      --border-med: rgba(255, 255, 255, 0.08);
+      --border-bright: rgba(255, 255, 255, 0.12);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --glass-bg: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+      --glass-blur: blur(24px);
+      --glass-border: 1px solid rgba(255,255,255,0.08);
+      --glass-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.7;
+      font-size: 1.05rem;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── GLASS UTILITIES ── */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── SCROLL ANIMATION ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s var(--smooth), transform 0.8s var(--smooth);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-child { opacity: 0; transform: translateY(30px); transition: opacity 0.7s var(--smooth), transform 0.7s var(--smooth); }
+    .reveal-child.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── APPLE LIQUID GLASS FLOATING NAV ── */
+    .nav-wrapper {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      max-width: 1080px;
+      width: 100%;
+      padding: 10px 12px 10px 22px;
+      border-radius: 980px;
+      /* Apple liquid glass aesthetic: cool blues, slates, and frosted grays */
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(225, 235, 248, 0.05) 45%, rgba(160, 185, 215, 0.02) 100%);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      /* Layered depth with soft Apple specular highlights */
+      box-shadow: 
+        0 20px 48px -12px rgba(0, 0, 0, 0.55),
+        0 8px 20px -4px rgba(15, 23, 42, 0.4),
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -1px 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.04);
+      transition: all 0.5s var(--smooth);
+      pointer-events: auto;
+      overflow: hidden;
+    }
+    /* Apple Specular Gloss Sheen Reflection Line */
+    nav::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75) 50%, transparent);
+      pointer-events: none;
+    }
+    nav.scrolled {
+      padding: 8px 10px 8px 20px;
+      background: linear-gradient(180deg, rgba(15, 20, 32, 0.88) 0%, rgba(10, 14, 24, 0.92) 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 
+        0 24px 60px -10px rgba(0, 0, 0, 0.75),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .logo-badge {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.25) 0%, rgba(59, 130, 246, 0.3) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+    .brand-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.03em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 980px;
+      transition: all 0.25s var(--smooth);
+    }
+    .nav-links a:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+    }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 20px;
+      border-radius: 980px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: all 0.35s var(--spring);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .nav-cta:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 26px rgba(37, 99, 235, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    /* ── HERO ── */
+    .hero-section {
+      padding: 220px 0 140px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute;
+      top: -10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120%;
+      height: 100%;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,102,241,0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-blob-1 {
+      position: absolute;
+      top: 10%;
+      left: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99,102,241,0.06) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      animation: blobFloat 20s ease-in-out infinite;
+    }
+    .hero-blob-2 {
+      position: absolute;
+      top: 20%;
+      right: -15%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(6,182,212,0.05) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      animation: blobFloat 25s ease-in-out infinite reverse;
+    }
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -20px) scale(1.05); }
+      66% { transform: translate(-20px, 15px) scale(0.95); }
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      background: rgba(99,102,241,0.08);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 980px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 36px;
+    }
+    .hero-pill .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 12px var(--success);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+    .hero-title {
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 28px;
+      max-width: 1000px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto 52px;
+      line-height: 1.7;
+      font-weight: 400;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 72px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 18px 36px;
+      border-radius: 980px;
+      text-decoration: none;
+      border: none;
+      box-shadow: 0 6px 28px rgba(99,102,241,0.35);
+      transition: all 0.35s var(--spring);
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 36px rgba(99,102,241,0.5);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      font-weight: 500;
+      padding: 18px 36px;
+      border-radius: 980px;
+      text-decoration: none;
+      border: 1px solid var(--border-med);
+      transition: all 0.35s var(--spring);
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.08);
+      border-color: var(--border-bright);
+      transform: translateY(-3px) scale(1.02);
+    }
+    .trust-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      flex-wrap: wrap;
+    }
+    .trust-badge-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-subtle);
+      font-weight: 500;
+    }
+    .trust-badge-item .icon {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* ── SECTION COMMON ── */
+    .section-head {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+    .badge-label {
+      display: inline-block;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--primary);
+      padding: 8px 18px;
+      border-radius: 980px;
+      border: 1px solid rgba(99,102,241,0.2);
+      background: rgba(99,102,241,0.06);
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      font-weight: 400;
+    }
+
+    /* ── AMBIENT GLASSMORPHISM DASHBOARD CALCULATOR ── */
+    .calculator-section {
+      padding: 130px 0;
+      position: relative;
+    }
+    .calculator-ambient-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 1100px;
+      height: 70%;
+      background: 
+        radial-gradient(ellipse 45% 40% at 20% 40%, rgba(139, 92, 246, 0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 45% at 80% 60%, rgba(59, 130, 246, 0.2) 0%, transparent 70%),
+        radial-gradient(circle 350px at 50% 50%, rgba(168, 85, 247, 0.12) 0%, transparent 70%);
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .calc-card {
+      border-radius: var(--radius-xl);
+      padding: 50px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 44px;
+      position: relative;
+      overflow: hidden;
+      /* Frosted glass panels with soft glossy surfaces & vibrant purple/blue lighting */
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(139, 92, 246, 0.04) 40%, rgba(59, 130, 246, 0.05) 100%);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 
+        0 24px 64px -12px rgba(0, 0, 0, 0.6),
+        0 0 50px -15px rgba(139, 92, 246, 0.24),
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -1px 1px 0 rgba(255, 255, 255, 0.08);
+      z-index: 1;
+    }
+    /* Glossy top edge highlight */
+    .calc-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75) 40%, rgba(168, 85, 247, 0.5) 70%, transparent);
+      pointer-events: none;
+    }
+    .calc-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      text-align: left;
+    }
+    .calc-input-group label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .calc-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .calc-input-wrap .currency-prefix {
+      position: absolute;
+      left: 18px;
+      font-weight: 700;
+      color: #818cf8;
+      font-size: 1.25rem;
+    }
+    .calc-input-wrap input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 18px 18px 18px 44px;
+      color: #ffffff;
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.3s var(--smooth);
+    }
+    .calc-input-wrap input:focus {
+      border-color: rgba(139, 92, 246, 0.6);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .rate-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rate-btn {
+      flex: 1;
+      min-width: 54px;
+      padding: 13px 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: all 0.3s var(--spring);
+    }
+    .rate-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+    .rate-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(59, 130, 246, 0.2) 100%);
+      color: #ffffff;
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    }
+    .state-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .state-btn {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-align: left;
+      transition: all 0.3s var(--spring);
+    }
+    .state-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .state-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18) 0%, rgba(139, 92, 246, 0.12) 100%);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+    .state-btn span {
+      display: block;
+      font-size: 0.72rem;
+      color: #64748b;
+      font-weight: 400;
+      margin-top: 4px;
+    }
+    .state-btn.active span { color: #cbd5e1; }
+
+    /* Results cockpit HUD */
+    .calc-results {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(139, 92, 246, 0.04) 50%, rgba(37, 99, 235, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      box-shadow: 
+        0 16px 40px rgba(0, 0, 0, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      position: relative;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.92rem;
+    }
+    .calc-row .label {
+      color: #94a3b8;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .calc-row .val {
+      font-weight: 600;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-row.total {
+      border-bottom: none;
+      padding-top: 20px;
+      margin-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .calc-row.total .label {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .calc-row.total .val {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #38bdf8;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.4);
+      letter-spacing: -0.03em;
+    }
+    .presumptive-card {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.12) 0%, rgba(59, 130, 246, 0.06) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 22px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+    .presumptive-card .title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .presumptive-card .title span:last-child {
+      color: #a78bfa;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .presumptive-card p {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 6px;
+      line-height: 1.55;
+    }
+
+    /* ── DRAGGABLE OBSERVABILITY & COMPLIANCE WIDGET GRID ── */
+    .widget-grid-section {
+      padding: 120px 0;
+      position: relative;
+    }
+    .widget-grid-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .widget-hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      padding: 8px 16px;
+      border-radius: 980px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .widget-reset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      padding: 8px 18px;
+      border-radius: 980px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.25s var(--smooth);
+    }
+    .widget-reset-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .widget-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+    .widget-tile {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.28s var(--spring), box-shadow 0.28s ease, border-color 0.28s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .widget-tile::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      pointer-events: none;
+    }
+    .widget-tile.tile-wide { grid-column: span 2; }
+    .widget-tile.tile-sm { grid-column: span 1; }
+    .widget-tile:active, .widget-tile.dragging {
+      cursor: grabbing;
+      transform: scale(1.04);
+      z-index: 30;
+      box-shadow: 0 24px 60px -10px rgba(0, 0, 0, 0.7), 0 0 28px rgba(56, 189, 248, 0.35);
+      border-color: rgba(56, 189, 248, 0.6);
+      opacity: 0.95;
+    }
+    .widget-tile.drag-over {
+      border: 2px dashed #38bdf8;
+      background: rgba(56, 189, 248, 0.05);
+    }
+    .tile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .tile-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tile-meta {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .tile-big-val {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+    .tile-unit {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 500;
+      margin-left: 6px;
+    }
+    .tile-sub {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tile-content {
+      margin-top: auto;
+      padding-top: 16px;
+    }
+    /* Heatmap grid */
+    .heatmap-row {
+      display: grid;
+      grid-template-columns: repeat(32, 1fr);
+      gap: 2.5px;
+      margin-bottom: 3px;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.05);
+      transition: background 0.4s ease;
+    }
+    .heat-cell.l1 { background: rgba(59, 130, 246, 0.25); }
+    .heat-cell.l2 { background: rgba(59, 130, 246, 0.45); }
+    .heat-cell.l3 { background: rgba(59, 130, 246, 0.7); }
+    .heat-cell.l4 { background: #38bdf8; }
+    /* Cost bars */
+    .cost-bars-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 48px;
+    }
+    .cost-bar-col {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      transition: height 0.4s ease;
+    }
+    .cost-bar-col.active { background: #3b82f6; }
+
+    /* ── SHEET PREVIEW ── */
+    .sheet-preview-section { padding: 120px 0; }
+    .sheet-window {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .sheet-window-bar {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-med);
+    }
+    .traffic-lights { display: flex; gap: 8px; }
+    .traffic-light { width: 12px; height: 12px; border-radius: 50%; }
+    .tl-red { background: #ff5f57; }
+    .tl-yellow { background: #febc2e; }
+    .tl-green { background: #28c840; }
+    .window-title {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Cascadia Code', monospace;
+    }
+    .sheet-tabs-nav {
+      display: flex;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border-med);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 14px 24px;
+      background: none;
+      border: none;
+      border-right: 1px solid var(--border-light);
+      border-bottom: 2px solid transparent;
+      color: var(--text-subtle);
+      font-family: 'SF Mono', SFMono-Regular, ui-monospace, monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+      letter-spacing: 0.02em;
+    }
+    .tab-btn.active {
+      background: rgba(99,102,241,0.06);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tab-btn:hover:not(.active) {
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .sheet-tab-content {
+      padding: 32px;
+      min-height: 300px;
+      text-align: left;
+      animation: fadeTab 0.4s var(--smooth);
+    }
+    @keyframes fadeTab {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mock-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: 'SF Mono', SFMono-Regular, ui-monospace, monospace;
+    }
+    .mock-grid th {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      padding: 12px 14px;
+      text-align: left;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .mock-grid td {
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+    }
+    .mock-grid tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-primary);
+    }
+
+    /* ── DASHBOARD COUNTERS ── */
+    .dash-stat-card {
+      background: rgba(255,255,255,0.03);
+      padding: 28px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+    .dash-stat-label {
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+    .dash-stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 8px;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── FEATURES BENTO ── */
+    .features-section { padding: 120px 0; position: relative; }
+    .features-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .features-blob-1 {
+      top: 20%; left: 5%; width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 70%);
+    }
+    .features-blob-2 {
+      bottom: 10%; right: 5%; width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(6,182,212,0.04) 0%, transparent 70%);
+    }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: minmax(220px, auto);
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .bento-card {
+      padding: 36px;
+      text-align: left;
+      transition: all 0.4s var(--spring);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+    }
+    .bento-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .bento-wide { grid-column: span 2; }
+    .bento-tall { grid-row: span 2; }
+    .bento-icon {
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+    }
+    .bento-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .bento-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .bento-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      font-weight: 400;
+    }
+    .bento-workflow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .workflow-step {
+      background: rgba(99,102,241,0.08);
+      border: 1px solid rgba(99,102,241,0.15);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 980px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .workflow-arrow { color: var(--text-subtle); font-size: 0.8rem; }
+    .bento-code {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-top: 16px;
+      font-family: 'SF Mono', SFMono-Regular, ui-monospace, monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+    .bento-code .key { color: var(--secondary); }
+    .bento-code .str { color: var(--success); }
+    .bento-code .num { color: #f59e0b; }
+
+    /* ── FOUNDER ── */
+    .founder-section { padding: 120px 0; }
+    .founder-box {
+      border-radius: var(--radius-xl);
+      padding: 64px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 64px;
+      align-items: center;
+      text-align: left;
+    }
+    .founder-avatar-wrap { text-align: center; }
+    .founder-avatar {
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      padding: 3px;
+      margin: 0 auto 20px;
+    }
+    .founder-avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.03em;
+    }
+    .founder-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .founder-title {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+    .founder-bio h3 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      letter-spacing: -0.03em;
+    }
+    .founder-bio p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 32px;
+      line-height: 1.7;
+    }
+    .contact-channels {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-med);
+      border-radius: 980px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: all 0.35s var(--spring);
+    }
+    .contact-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-bright);
+      transform: translateY(-3px) scale(1.02);
+    }
+
+    /* ── SVG WAVE DIVIDER ── */
+    .wave-divider {
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+      margin: -2px 0;
+    }
+    .wave-divider svg {
+      width: 100%;
+      height: 80px;
+      display: block;
+    }
+
+    /* ── PRICING ── */
+    .pricing-section { padding: 120px 0; text-align: center; }
+    .pricing-card {
+      max-width: 560px;
+      margin: 0 auto;
+      border-radius: var(--radius-xl);
+      padding: 56px 48px;
+      position: relative;
+      text-align: left;
+      border-color: rgba(99,102,241,0.2);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15), 0 0 80px rgba(99,102,241,0.08);
+    }
+    .pricing-tag {
+      position: absolute;
+      top: -14px; left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 8px 24px;
+      border-radius: 980px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+      white-space: nowrap;
+    }
+    .price-amount {
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: #fff;
+      margin: 28px 0 8px;
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+    .price-strike {
+      font-size: 1.3rem;
+      color: var(--text-subtle);
+      text-decoration: line-through;
+      margin-left: 10px;
+      font-weight: 400;
+    }
+    .pricing-features-list {
+      list-style: none;
+      text-align: left;
+      margin: 40px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pricing-features-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .pricing-features-list .check {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .btn-primary-full {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 20px 36px;
+      border-radius: 980px;
+      text-decoration: none;
+      border: none;
+      box-shadow: 0 6px 28px rgba(99,102,241,0.35);
+      transition: all 0.35s var(--spring);
+      cursor: pointer;
+    }
+    .btn-primary-full:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 40px rgba(99,102,241,0.5);
+    }
+
+    /* ── FAQ ── */
+    .faq-section { padding: 120px 0; }
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .faq-item:hover { border-color: var(--border-bright); }
+    .faq-question {
+      width: 100%;
+      padding: 24px 28px;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+      gap: 16px;
+    }
+    .faq-question .icon {
+      font-size: 1.4rem;
+      color: var(--text-subtle);
+      transition: transform 0.4s var(--smooth);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s var(--smooth);
+    }
+    .faq-answer-inner {
+      padding: 0 28px 24px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .faq-item.active .faq-answer { max-height: 400px; }
+    .faq-item.active .faq-question .icon { transform: rotate(45deg); color: var(--primary); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 80px 0 40px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 64px;
+      text-align: left;
+    }
+    .footer-col h4 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-col a {
+      color: var(--text-subtle);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.25s ease;
+    }
+    .footer-col a:hover { color: var(--text-primary); }
+    .footer-bottom {
+      border-top: 1px solid var(--border-light);
+      padding-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-wide { grid-column: span 2; }
+      .bento-tall { grid-row: span 1; }
+      .widget-grid { grid-template-columns: repeat(2, 1fr); }
+      .widget-tile.tile-wide { grid-column: span 2; }
+    }
+    @media (max-width: 768px) {
+      .hero-title { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+      .hero-section { padding: 180px 0 100px; }
+      .calc-card { grid-template-columns: 1fr; padding: 28px; }
+      .founder-box { grid-template-columns: 1fr; padding: 36px; text-align: center; }
+      .contact-channels { justify-content: center; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      nav { padding: 10px 10px 10px 18px; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-wide { grid-column: span 1; }
+      .bento-tall { grid-row: span 1; }
+      .widget-grid { grid-template-columns: 1fr; }
+      .widget-tile.tile-wide, .widget-tile.tile-sm { grid-column: span 1; }
+      .section-title { font-size: clamp(1.8rem, 5vw, 2.5rem); }
+      .calculator-section, .sheet-preview-section, .widget-grid-section, .features-section,
+      .founder-section, .pricing-section, .faq-section { padding: 80px 0; }
+      .price-amount { font-size: 3.5rem; }
+      .pricing-card { padding: 40px 28px; }
+      .trust-badges { gap: 20px; }
+      .hero-actions { flex-direction: column; width: 100%; }
+      .hero-actions .btn-primary,
+      .hero-actions .btn-secondary { width: 100%; max-width: 340px; }
+      .sheet-tabs-nav { -webkit-overflow-scrolling: touch; }
+      .dash-stat-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════ DYNAMIC INTERACTIVE CONSTELLATION GRID BACKGROUND ════ -->
+  <canvas id="constellation-bg-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0;"></canvas>
+
+  <!-- ════ FLOATING NAV ════ -->
+  <div class="nav-wrapper">
+    <nav id="navbar">
+      <a href="#" class="brand-wrap">
+        <div class="logo-badge">I</div>
+        <div class="brand-text">IndieOS</div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#calculator">Calculator</a></li>
+        <li><a href="#workspace">Workspace</a></li>
+        <li><a href="#sheet-demo">Architecture</a></li>
+        <li><a href="#pricing">Access</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <a href="/dashboard" class="nav-cta">Open Dashboard</a>
+    </nav>
+  </div>
+
+  <!-- ════ HERO ════ -->
+  <header class="hero-section">
+    <div class="hero-glow"></div>
+    <div class="hero-blob-1"></div>
+    <div class="hero-blob-2"></div>
+
+    <!-- Organic SVG blobs -->
+    <svg viewBox="0 0 800 400" style="position:absolute;top:5%;left:-5%;width:60%;opacity:0.03;pointer-events:none;z-index:0;" preserveAspectRatio="none">
+      <path d="M421,67 C550,30 680,100 720,200 C760,300 680,380 550,370 C420,360 300,320 250,250 C200,180 292,104 421,67Z" fill="rgba(99,102,241,1)"/>
+    </svg>
+    <svg viewBox="0 0 600 400" style="position:absolute;bottom:0;right:-5%;width:50%;opacity:0.025;pointer-events:none;z-index:0;" preserveAspectRatio="none">
+      <path d="M300,20 C430,10 550,80 560,200 C570,320 470,380 340,370 C210,360 100,310 80,200 C60,90 170,30 300,20Z" fill="rgba(6,182,212,1)"/>
+    </svg>
+
+    <div class="container">
+      <div class="hero-pill reveal">
+        <span class="dot"></span>
+        <span>FY 2025-26 Compliant</span>
+      </div>
+
+      <h1 class="hero-title reveal" style="transition-delay:0.1s;">
+        <span class="gradient-text">GST Invoicing &amp; GSTR-1 Automation.</span><br>
+        Built in Google Sheets.
+      </h1>
+
+      <p class="hero-desc reveal" style="transition-delay:0.2s;">
+        A developer-grade spreadsheet engine for Indian freelancers, agencies, and independent creators. Auto-calculate tax splits, generate branded PDFs, send emails, and export audit-ready GSTR-1 JSON.
+      </p>
+
+      <div class="hero-actions reveal" style="transition-delay:0.3s;">
+        <a href="/login" class="btn-primary" id="hero-access-btn">
+          Open the Dashboard →
+        </a>
+        <a href="#calculator" class="btn-secondary">
+          Try Calculator ↓
+        </a>
+      </div>
+
+      <div class="trust-badges reveal" style="transition-delay:0.4s;">
+        <div class="trust-badge-item">
+          <span class="icon">✓</span>
+          <span>1-Year License</span>
+        </div>
+        <div class="trust-badge-item">
+          <span class="icon">✓</span>
+          <span>Private to Your Drive</span>
+        </div>
+        <div class="trust-badge-item">
+          <span class="icon">✓</span>
+          <span>No Subscription</span>
+        </div>
+        <div class="trust-badge-item">
+          <span class="icon">✓</span>
+          <span>Section 44ADA Analytics</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════ CALCULATOR ════ -->
+  <section class="calculator-section" id="calculator">
+    <div class="calculator-ambient-glow"></div>
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="badge-label">Interactive Demo</span>
+        <h2 class="section-title">Test the Engine's Tax Math Live</h2>
+        <p class="section-desc">Experience the exact place-of-supply logic and Section 44ADA presumptive earnings modeled by the Apps Script engine.</p>
+      </div>
+
+      <div class="calc-card glass reveal" style="transition-delay:0.15s;">
+        <div class="calc-inputs">
+          <div class="calc-input-group">
+            <label for="calc-amount">Invoice Base Value / Professional Fee</label>
+            <div class="calc-input-wrap">
+              <span class="currency-prefix">₹</span>
+              <input type="number" id="calc-amount" value="50000" step="1000" min="0" oninput="runTaxCalculation()">
+            </div>
+          </div>
+
+          <div class="calc-input-group">
+            <label>GST Slab Rate</label>
+            <div class="rate-selector">
+              <button type="button" class="rate-btn" onclick="setGSTRate(0, this)">0%</button>
+              <button type="button" class="rate-btn" onclick="setGSTRate(5, this)">5%</button>
+              <button type="button" class="rate-btn" onclick="setGSTRate(12, this)">12%</button>
+              <button type="button" class="rate-btn active" onclick="setGSTRate(18, this)">18%</button>
+              <button type="button" class="rate-btn" onclick="setGSTRate(28, this)">28%</button>
+            </div>
+          </div>
+
+          <div class="calc-input-group">
+            <label>Place of Supply</label>
+            <div class="state-toggle-group">
+              <button type="button" class="state-btn active" id="btn-intra" onclick="setSupplyType(false)">
+                Same-State Client
+                <span>Intra-state: CGST + SGST</span>
+              </button>
+              <button type="button" class="state-btn" id="btn-inter" onclick="setSupplyType(true)">
+                Other-State Client
+                <span>Inter-state: IGST</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-results">
+          <div>
+            <div class="calc-row">
+              <span class="label">Taxable Base Amount</span>
+              <span class="val" id="res-base">₹50,000.00</span>
+            </div>
+            <div class="calc-row" id="row-cgst">
+              <span class="label">CGST (<span id="pct-cgst">9</span>%)</span>
+              <span class="val" id="res-cgst">₹4,500.00</span>
+            </div>
+            <div class="calc-row" id="row-sgst">
+              <span class="label">SGST (<span id="pct-sgst">9</span>%)</span>
+              <span class="val" id="res-sgst">₹4,500.00</span>
+            </div>
+            <div class="calc-row" id="row-igst" style="display: none;">
+              <span class="label">IGST (<span id="pct-igst">18</span>%)</span>
+              <span class="val" id="res-igst">₹9,000.00</span>
+            </div>
+            <div class="calc-row total">
+              <span class="label">Total Invoice Value</span>
+              <span class="val" id="res-total">₹59,000.00</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-subtle); margin-top: 8px; font-style: italic;" id="res-words">
+              Fifty Nine Thousand Rupees Only
+            </div>
+          </div>
+
+          <div class="presumptive-card">
+            <div class="title">
+              <span>Section 44ADA Presumptive Income</span>
+              <span id="res-44ada-profit">₹25,000.00</span>
+            </div>
+            <p>Under Section 44ADA, professionals can declare 50% of gross revenue as taxable profit without maintaining complex expense books.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ SHEET ARCHITECTURE ════ -->
+  <section class="sheet-preview-section" id="sheet-demo">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="badge-label">Architecture</span>
+        <h2 class="section-title">Built Across 7 Production Tabs</h2>
+        <p class="section-desc">Click through the tabs below to see how data flows from invoice issuance to log, dashboard, and government offline tool exports.</p>
+      </div>
+
+      <div class="sheet-window glass reveal" style="transition-delay:0.15s;">
+        <div class="sheet-window-bar">
+          <div class="traffic-lights">
+            <div class="traffic-light tl-red"></div>
+            <div class="traffic-light tl-yellow"></div>
+            <div class="traffic-light tl-green"></div>
+          </div>
+          <div class="window-title">IndieOS Compliance OS · Apps Script</div>
+          <div style="width: 40px;"></div>
+        </div>
+
+        <div class="sheet-tabs-nav">
+          <button class="tab-btn active" onclick="switchSheetTab('log', this)">INVOICE_LOG</button>
+          <button class="tab-btn" onclick="switchSheetTab('gen', this)">INVOICE_GEN</button>
+          <button class="tab-btn" onclick="switchSheetTab('dash', this)">DASHBOARD</button>
+          <button class="tab-btn" onclick="switchSheetTab('tpl', this)">TEMPLATE_INVOICE</button>
+          <button class="tab-btn" onclick="switchSheetTab('gstr1', this)">GSTR1_EXPORT</button>
+        </div>
+
+        <div class="sheet-tab-content" id="sheet-tab-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ CUSTOMIZABLE COMPLIANCE WORKSPACE (DRAGGABLE WIDGET GRID) ════ -->
+  <section class="widget-grid-section" id="workspace">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="badge-label">Customizable Workspace</span>
+        <h2 class="section-title">Adjustable Compliance Cockpit</h2>
+        <p class="section-desc">Drag and rearrange widgets to tailor your financial telemetry, audit logs, and compliance view to your exact workflow.</p>
+      </div>
+
+      <div class="widget-grid-header reveal">
+        <div class="widget-hint-pill">
+          <span>✨</span>
+          <span>Click &amp; drag any card to reorder your workspace in real-time</span>
+        </div>
+        <button class="widget-reset-btn" onclick="resetWidgetLayout()">↺ Reset Layout</button>
+      </div>
+
+      <div class="widget-grid reveal" id="draggable-grid-container" role="list">
+        <!-- Widget 1: Runs Today (Wide) -->
+        <div class="widget-tile tile-wide" data-widget-id="runs" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">⚡ Invoices Issued Today</span>
+            <span class="tile-meta" style="color:#10b981;">↑ 12% vs yesterday</span>
+          </div>
+          <div class="tile-big-val" id="val-runs-total">24<span class="tile-unit">invoices logged</span></div>
+          <div class="tile-content">
+            <div style="font-size: 0.72rem; color: #64748b; margin-bottom: 6px; display: flex; justify-content: space-between;">
+              <span>45-Min Distribution (Last 5 Days)</span>
+              <span style="color:#38bdf8;">● Live telemetry</span>
+            </div>
+            <div id="runs-heatmap-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Widget 2: Health (Small) -->
+        <div class="widget-tile tile-sm" data-widget-id="health" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">🛡️ System Status</span>
+            <span class="tile-meta">30d</span>
+          </div>
+          <div class="tile-big-val" style="color:#10b981;">99.98%<span class="tile-unit">uptime</span></div>
+          <div class="tile-sub" style="color:#34d399;">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;"></span>
+            <span>All systems nominal</span>
+          </div>
+          <div class="tile-content">
+            <div style="display:flex;gap:2px;height:16px;" id="uptime-bars-strip"></div>
+          </div>
+        </div>
+
+        <!-- Widget 3: Cost / Revenue (Small) -->
+        <div class="widget-tile tile-sm" data-widget-id="cost" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">💰 MTD B2B Billing</span>
+            <span class="tile-meta" style="color:#38bdf8;">+8% MoM</span>
+          </div>
+          <div class="tile-big-val" id="val-mtd-cost">₹184.2k<span class="tile-unit">gross</span></div>
+          <div class="tile-content">
+            <div class="cost-bars-wrap" id="cost-sparkline"></div>
+          </div>
+        </div>
+
+        <!-- Widget 4: Failures / Checksum (Small) -->
+        <div class="widget-tile tile-sm" data-widget-id="failures" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">🔒 Validation Errors</span>
+            <span class="tile-meta">24h</span>
+          </div>
+          <div class="tile-big-val" style="color:#10b981;">0.0%<span class="tile-unit">rate</span></div>
+          <div class="tile-content" style="font-size:0.78rem;color:#94a3b8;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;"><span>Luhn Checksum</span><strong style="color:#10b981;">0 Errors</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Rate-Limits</span><strong style="color:#10b981;">0 Quota</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Drive PDF Failures</span><strong style="color:#10b981;">0 Drops</strong></div>
+          </div>
+        </div>
+
+        <!-- Widget 5: Recent Audit Traces (Wide) -->
+        <div class="widget-tile tile-wide" data-widget-id="traces" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">🔍 Real-Time Engine Traces</span>
+            <span class="tile-meta" style="color:#38bdf8;display:flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:#38bdf8;animation:pulse 2s infinite;"></span> Live</span>
+          </div>
+          <div class="tile-big-val">142ms<span class="tile-unit">p50 execution</span></div>
+          <div class="tile-content">
+            <div id="live-traces-list" style="display:flex;flex-direction:column;gap:8px;font-size:0.78rem;"></div>
+          </div>
+        </div>
+
+        <!-- Widget 6: Section 44ADA Ratio (Small) -->
+        <div class="widget-tile tile-sm" data-widget-id="evals" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">📊 Sec 44ADA Ratio</span>
+            <span class="tile-meta">FY26</span>
+          </div>
+          <div class="tile-big-val" style="color:#a78bfa;">50.0%<span class="tile-unit">statutory</span></div>
+          <div class="tile-content" style="font-size:0.78rem;color:#94a3b8;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;"><span>Presumptive Profit</span><strong style="color:#a78bfa;">₹92,100</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Audit Exemption</span><strong style="color:#10b981;">Applied</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Max Turnover Cap</span><strong style="color:#f8fafc;">₹75 Lakhs</strong></div>
+          </div>
+        </div>
+
+        <!-- Widget 7: Tools Executed (Wide) -->
+        <div class="widget-tile tile-wide" data-widget-id="tools" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">⚙️ Engine Tools Executed</span>
+            <span class="tile-meta">Past 30d</span>
+          </div>
+          <div class="tile-big-val">1,020<span class="tile-unit">invocations</span></div>
+          <div class="tile-content">
+            <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:10px;font-size:0.78rem;">
+              <div style="background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;">
+                <span style="color:#cbd5e1;">Google Drive PDF Exporter</span>
+                <strong style="color:#38bdf8;">412 runs</strong>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;">
+                <span style="color:#cbd5e1;">Gmail API Client Dispatch</span>
+                <strong style="color:#38bdf8;">268 sent</strong>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;">
+                <span style="color:#cbd5e1;">GSTR-1 JSON Generator</span>
+                <strong style="color:#a78bfa;">197 ready</strong>
+              </div>
+              <div style="background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;">
+                <span style="color:#cbd5e1;">GSTIN Luhn Validator</span>
+                <strong style="color:#10b981;">143 checks</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget 8: Supply Share (Wide) -->
+        <div class="widget-tile tile-wide" data-widget-id="models" draggable="true" role="listitem">
+          <div class="tile-header">
+            <span class="tile-title">🌐 Place of Supply Distribution</span>
+            <span class="tile-meta">FY 2025-26</span>
+          </div>
+          <div class="tile-big-val">100%<span class="tile-unit">tax reconciliation</span></div>
+          <div class="tile-content">
+            <div style="display:flex;height:6px;border-radius:99px;overflow:hidden;gap:3px;margin-bottom:12px;">
+              <span style="width:52%;background:#38bdf8;" title="Intra-State: 52%"></span>
+              <span style="width:27%;background:#818cf8;" title="Inter-State: 27%"></span>
+              <span style="width:13%;background:#c084fc;" title="Zero-Rated Export: 13%"></span>
+              <span style="width:8%;background:#94a3b8;" title="SEZ Supplies: 8%"></span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;font-size:0.75rem;">
+              <div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#38bdf8;margin-right:4px;"></span> Intra-State (52%)</div>
+              <div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#818cf8;margin-right:4px;"></span> Inter-State (27%)</div>
+              <div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#c084fc;margin-right:4px;"></span> Export / LUT (13%)</div>
+              <div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-right:4px;"></span> SEZ (8%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ FEATURES BENTO ════ -->
+  <section class="features-section" id="features">
+    <div class="features-blob features-blob-1"></div>
+    <div class="features-blob features-blob-2"></div>
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="badge-label">Engine Capabilities</span>
+        <h2 class="section-title">Everything for Freelance GST</h2>
+        <p class="section-desc">Replaces bloated monthly software with a private, perpetual Google Sheet workflow you completely own.</p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Card 1 – WIDE -->
+        <div class="bento-card bento-wide glass reveal-child">
+          <div class="bento-label">Core Workflow</div>
+          <div class="bento-icon">⚡</div>
+          <h3>1-Click Issue &amp; Log</h3>
+          <p>Validates client data, auto-increments the invoice numbering sequence, calculates applicable tax splits, and logs the row in a single atomic transaction.</p>
+          <div class="bento-workflow">
+            <span class="workflow-step">Validate GSTIN</span>
+            <span class="workflow-arrow">→</span>
+            <span class="workflow-step">Calc Tax Split</span>
+            <span class="workflow-arrow">→</span>
+            <span class="workflow-step">Log Row</span>
+            <span class="workflow-arrow">→</span>
+            <span class="workflow-step">Gen PDF</span>
+            <span class="workflow-arrow">→</span>
+            <span class="workflow-step">Email</span>
+          </div>
+        </div>
+
+        <!-- Card 2 – TALL -->
+        <div class="bento-card bento-tall glass reveal-child">
+          <div class="bento-label">Compliance</div>
+          <div class="bento-icon">📊</div>
+          <h3>GSTR-1 JSON Exporter</h3>
+          <p>Compiles unreported invoice rows into a structured B2B JSON file ready for audit and the government GST Offline Utility.</p>
+          <div class="bento-code">
+<span class="key">"gstin"</span>: <span class="str">"27XXXXX1234F1Z5"</span>,
+<span class="key">"fp"</span>: <span class="str">"042026"</span>,
+<span class="key">"b2b"</span>: [{
+  <span class="key">"ctin"</span>: <span class="str">"07AABCH5678K1Z2"</span>,
+  <span class="key">"inv"</span>: [{
+    <span class="key">"inum"</span>: <span class="str">"INV-2026-002"</span>,
+    <span class="key">"val"</span>: <span class="num">141600.0</span>,
+    <span class="key">"pos"</span>: <span class="str">"07"</span>
+  }]
+}]
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bento-card glass reveal-child">
+          <div class="bento-label">Output</div>
+          <div class="bento-icon">📄</div>
+          <h3>Drive PDF Generation</h3>
+          <p>Merges invoice records into a cleanly formatted template and saves a professional PDF directly to your Google Drive.</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bento-card glass reveal-child">
+          <div class="bento-label">Delivery</div>
+          <div class="bento-icon">✉️</div>
+          <h3>Direct Gmail Delivery</h3>
+          <p>Sends the generated PDF directly to the client's email using your authorized Google Workspace account.</p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="bento-card glass reveal-child">
+          <div class="bento-label">Validation</div>
+          <div class="bento-icon">🔒</div>
+          <h3>Checksum GSTIN Validation</h3>
+          <p>Built-in Luhn mod-36 checksum algorithm verifies 15-digit GSTIN formats before logging invoices.</p>
+        </div>
+
+        <!-- Card 6 – WIDE -->
+        <div class="bento-card bento-wide glass reveal-child">
+          <div class="bento-label">Analytics</div>
+          <div class="bento-icon">💼</div>
+          <h3>Section 44ADA Metrics Dashboard</h3>
+          <p>Real-time financial dashboard calculates presumptive taxable earnings (50% rule) and monitors quarterly turnover thresholds. Designed for Indian professionals under the presumptive taxation scheme.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ FOUNDER ════ -->
+  <section class="founder-section" id="founder">
+    <div class="container">
+      <div class="founder-box glass reveal">
+        <div class="founder-avatar-wrap">
+          <div class="founder-avatar">
+            <div class="founder-avatar-inner">BS</div>
+          </div>
+          <div class="founder-name">Bhavesh Singh</div>
+          <div class="founder-title">Founder &amp; Lead Architect — Veyo</div>
+        </div>
+
+        <div class="founder-bio">
+          <h3>Built for Independent Builders</h3>
+          <p>
+            Veyo (<strong>veyo.shop</strong>) builds developer-grade micro-operating systems for Indian independent professionals, consultants, and engineers.
+            IndieOS was created out of frustration with expensive, clunky subscription invoicing tools that lock away your data.
+            Every calculation runs transparently in your personal Google Sheet, giving you 100% control, privacy, and speed.
+          </p>
+
+          <div class="contact-channels">
+            <a href="tel:+918269622993" class="contact-pill">
+              <span>📞</span>
+              <span>+91 8269622993</span>
+            </a>
+            <a href="mailto:support@veyo.shop" class="contact-pill">
+              <span>💼</span>
+              <span>support@veyo.shop</span>
+            </a>
+            <a href="mailto:bhaveshsingh3783@gmail.com" class="contact-pill">
+              <span>✉️</span>
+              <span>bhaveshsingh3783@gmail.com</span>
+            </a>
+            <div class="contact-pill" style="cursor: default;">
+              <span>📍</span>
+              <span>Madhya Pradesh, India</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ SVG WAVE DIVIDER ════ -->
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+      <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z" fill="rgba(255,255,255,0.02)"/>
+      <path d="M0,50 C360,10 720,70 1080,30 C1260,15 1380,45 1440,50 L1440,80 L0,80 Z" fill="rgba(255,255,255,0.015)"/>
+    </svg>
+  </div>
+
+  <!-- ════ PRICING ════ -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="badge-label">Fair Pricing</span>
+        <h2 class="section-title">One-Time Purchase.<br>No Subscriptions.</h2>
+        <p class="section-desc">Everything you need to automate freelance invoicing for an entire financial year.</p>
+      </div>
+
+      <div class="pricing-card glass reveal" style="transition-delay:0.15s;">
+        <div class="pricing-tag">Launch Special — Save 40%</div>
+
+        <div class="price-amount">Free</div>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">Full 1-Year License · Sign in to open your dashboard</p>
+
+        <ul class="pricing-features-list">
+          <li><span class="check">✓</span> Full Google Sheet Template copy access</li>
+          <li><span class="check">✓</span> Pre-compiled TypeScript Apps Script engine</li>
+          <li><span class="check">✓</span> 1-Click invoice issuance, PDF generation &amp; email</li>
+          <li><span class="check">✓</span> GSTR-1 B2B JSON offline generator</li>
+          <li><span class="check">✓</span> Section 44ADA automated analytics dashboard</li>
+          <li><span class="check">✓</span> FY 2025-26 &amp; 2026-27 Freelancer Tax Survival Guide</li>
+          <li><span class="check">✓</span> Direct founder support · 7-day technical defect remedy</li>
+        </ul>
+
+        <a href="/login" class="btn-primary-full" id="pricing-access-btn">
+          Open the Dashboard →
+        </a>
+        <p style="margin-top: 16px; font-size: 0.78rem; color: var(--text-subtle); text-align: center;">
+          No checkout required.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ FAQ ════ -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="badge-label">Got Questions?</span>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item glass reveal-child">
+          <button class="faq-question" onclick="toggleFaq(this)">Does IndieOS file my tax returns automatically?<span class="icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">No. IndieOS prepares invoice log records and formats a GSTR-1 JSON draft. You remain responsible for reviewing and filing through the official GST portal or with your Chartered Accountant.</div></div>
+        </div>
+
+        <div class="faq-item glass reveal-child">
+          <button class="faq-question" onclick="toggleFaq(this)">Where is my financial data stored?<span class="icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Your financial records stay 100% inside your own Google account (Google Sheets and Google Drive). The script does not transmit your invoices or customer records to any external server.</div></div>
+        </div>
+
+        <div class="faq-item glass reveal-child">
+          <button class="faq-question" onclick="toggleFaq(this)">Does this replace hiring a Chartered Accountant (CA)?<span class="icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">No. It is an operational automation tool that saves you hours of repetitive manual data entry. We always advise consulting a qualified CA for statutory filing and audit compliance.</div></div>
+        </div>
+
+        <div class="faq-item glass reveal-child">
+          <button class="faq-question" onclick="toggleFaq(this)">How do I access the product?<span class="icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Sign in with Google to open the dashboard, copy your Google Sheet workspace, view the setup guide, and access the tax checklist and invoice tools.</div></div>
+        </div>
+
+        <div class="faq-item glass reveal-child">
+          <button class="faq-question" onclick="toggleFaq(this)">Can I reach out to Bhavesh Singh for support?<span class="icon">+</span></button>
+          <div class="faq-answer"><div class="faq-answer-inner">Yes. We offer direct support via WhatsApp/Phone (+91 8269622993) and email (support@veyo.shop / bhaveshsingh3783@gmail.com).</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ FOOTER ════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-wrap" style="margin-bottom: 16px;">
+            <div class="logo-badge" style="width: 28px; height: 28px; font-size: 0.8rem;">I</div>
+            <div class="brand-text" style="font-size: 1.05rem;">IndieOS</div>
+          </div>
+          <p style="color: var(--text-subtle); font-size: 0.88rem; max-width: 360px; margin-bottom: 16px; line-height: 1.65;">
+            Compliance &amp; Invoicing Micro-OS for Indian creators and developers.
+            Operated by Bhavesh Singh on <strong style="color:var(--text-muted);">veyo.shop</strong>.
+          </p>
+          <p style="font-size: 0.82rem; color: var(--text-subtle);">
+            Contact: <a href="tel:+918269622993" style="color: var(--text-muted); text-decoration: none;">+91 8269622993</a> ·
+            <a href="mailto:support@veyo.shop" style="color: var(--text-muted); text-decoration: none;">support@veyo.shop</a>
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#calculator">Tax Calculator</a></li>
+            <li><a href="#sheet-demo">Sheet Architecture</a></li>
+            <li><a href="#founder">About Founder</a></li>
+            <li><a href="#pricing">Access</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal &amp; Support</h4>
+          <ul>
+            <li><a href="faq.html">Help Center &amp; FAQ</a></li>
+            <li><a href="legal.html">Terms of Service</a></li>
+            <li><a href="legal.html#privacy">Privacy Policy</a></li>
+            <li><a href="legal.html#refund">Refund Policy</a></li>
+            <li><a href="thank-you.html">Customer Access</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 IndieOS by Bhavesh Singh (veyo.shop). All rights reserved.</div>
+        <div>Made with precision in India</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ── NAV SCROLL ── */
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    /* ── SCROLL REVEAL (IntersectionObserver) ── */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* Stagger children */
+    const childObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const parent = entry.target.closest('.bento-grid, .faq-list');
+          if (parent) {
+            const children = parent.querySelectorAll('.reveal-child');
+            children.forEach((child, i) => {
+              child.style.transitionDelay = (i * 100) + 'ms';
+              child.classList.add('visible');
+            });
+          } else {
+            entry.target.classList.add('visible');
+          }
+          childObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+    document.querySelectorAll('.bento-grid, .faq-list').forEach(el => childObserver.observe(el));
+    document.querySelectorAll('.reveal-child').forEach(el => {
+      if (!el.closest('.bento-grid') && !el.closest('.faq-list')) {
+        childObserver.observe(el);
+      }
+    });
+
+    /* ── FAQ ACCORDION ── */
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const isActive = item.classList.contains('active');
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+      if (!isActive) item.classList.add('active');
+    }
+
+    /* ── CALCULATOR ── */
+    let currentGSTRate = 18;
+    let isInterState = false;
+
+    function setGSTRate(rate, btn) {
+      currentGSTRate = rate;
+      document.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      runTaxCalculation();
+    }
+
+    function setSupplyType(inter) {
+      isInterState = inter;
+      document.getElementById('btn-intra').classList.toggle('active', !inter);
+      document.getElementById('btn-inter').classList.toggle('active', inter);
+      runTaxCalculation();
+    }
+
+    function numToWords(n) {
+      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      function group(num) {
+        if (num === 0) return '';
+        if (num < 20) return ones[num];
+        if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? ' ' + ones[num % 10] : '');
+        return ones[Math.floor(num / 100)] + ' Hundred' + (num % 100 !== 0 ? ' ' + group(num % 100) : '');
+      }
+      const int = Math.floor(Math.abs(n));
+      if (int === 0) return 'Zero Rupees Only';
+      let str = '';
+      const cr = Math.floor(int / 10000000);
+      const lk = Math.floor((int % 10000000) / 100000);
+      const th = Math.floor((int % 100000) / 1000);
+      const hd = int % 1000;
+      if (cr > 0) str += group(cr) + ' Crore ';
+      if (lk > 0) str += group(lk) + ' Lakh ';
+      if (th > 0) str += group(th) + ' Thousand ';
+      if (hd > 0) str += group(hd);
+      return str.trim() + ' Rupees Only';
+    }
+
+    /* Animated number display */
+    function animateValue(el, targetText) {
+      el.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+      el.style.opacity = '0.4';
+      el.style.transform = 'translateY(4px)';
+      setTimeout(() => {
+        el.innerText = targetText;
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 150);
+    }
+
+    function runTaxCalculation() {
+      const base = parseFloat(document.getElementById('calc-amount').value) || 0;
+      let cgst = 0, sgst = 0, igst = 0;
+
+      if (isInterState) {
+        igst = Math.round(base * (currentGSTRate / 100) * 100) / 100;
+        document.getElementById('row-cgst').style.display = 'none';
+        document.getElementById('row-sgst').style.display = 'none';
+        document.getElementById('row-igst').style.display = 'flex';
+        document.getElementById('pct-igst').innerText = currentGSTRate;
+        animateValue(document.getElementById('res-igst'), '₹' + igst.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+      } else {
+        const halfRate = currentGSTRate / 2;
+        cgst = Math.round(base * (halfRate / 100) * 100) / 100;
+        sgst = Math.round(base * (halfRate / 100) * 100) / 100;
+        document.getElementById('row-cgst').style.display = 'flex';
+        document.getElementById('row-sgst').style.display = 'flex';
+        document.getElementById('row-igst').style.display = 'none';
+        document.getElementById('pct-cgst').innerText = halfRate;
+        document.getElementById('pct-sgst').innerText = halfRate;
+        animateValue(document.getElementById('res-cgst'), '₹' + cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+        animateValue(document.getElementById('res-sgst'), '₹' + sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+      }
+
+      const total = base + cgst + sgst + igst;
+      animateValue(document.getElementById('res-base'), '₹' + base.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+      animateValue(document.getElementById('res-total'), '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+      document.getElementById('res-words').innerText = numToWords(total);
+
+      const sec44ada = Math.round(base * 0.5 * 100) / 100;
+      animateValue(document.getElementById('res-44ada-profit'), '₹' + sec44ada.toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+    }
+
+    /* ── DASHBOARD COUNTER ANIMATION ── */
+    function animateCounter(el, target, prefix, suffix) {
+      const duration = 1500;
+      const start = performance.now();
+      const format = (n) => prefix + Math.floor(n).toLocaleString('en-IN') + suffix;
+
+      function tick(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.innerText = format(target * eased);
+        if (progress < 1) requestAnimationFrame(tick);
+        else el.innerText = format(target);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    let dashCountersAnimated = false;
+    const dashObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !dashCountersAnimated) {
+          dashCountersAnimated = true;
+          document.querySelectorAll('[data-counter]').forEach(el => {
+            const target = parseInt(el.getAttribute('data-counter'));
+            const prefix = el.getAttribute('data-prefix') || '';
+            const suffix = el.getAttribute('data-suffix') || '';
+            animateCounter(el, target, prefix, suffix);
+          });
+        }
+      });
+    }, { threshold: 0.3 });
+
+    /* ── SHEET TAB DATA ── */
+    const sheetData = {
+      log: `
+        <table class="mock-grid">
+          <thead>
+            <tr><th>Inv #</th><th>Date</th><th>Client Name</th><th>GSTIN</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Total</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>INV-2026-001</td><td>2026-04-05</td><td>Acme Digital Corp</td><td>27AABCA1234F1Z5</td><td>₹50,000</td><td>₹4,500</td><td>₹4,500</td><td>₹0</td><td>₹59,000</td><td style="color:var(--success);">Sent (PDF)</td></tr>
+            <tr><td>INV-2026-002</td><td>2026-04-12</td><td>HyperScale Labs</td><td>07AABCH5678K1Z2</td><td>₹1,20,000</td><td>₹0</td><td>₹0</td><td>₹21,600</td><td>₹1,41,600</td><td style="color:var(--success);">Sent (PDF)</td></tr>
+            <tr><td>INV-2026-003</td><td>2026-04-18</td><td>Zenith Creative</td><td>27AACDZ9012L1Z9</td><td>₹35,000</td><td>₹3,150</td><td>₹3,150</td><td>₹0</td><td>₹41,300</td><td style="color:#f59e0b;">Draft</td></tr>
+          </tbody>
+        </table>
+      `,
+      gen: `
+        <div style="background: rgba(255,255,255,0.02); padding: 28px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.06);">
+          <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 16px; font-size: 0.95rem; letter-spacing: -0.02em;">INVOICE_GEN Automated Issue Form</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 0.82rem;">
+            <div><span style="color: var(--text-subtle);">Client ID:</span> <strong style="color: var(--text-primary);">CLI-001 (Acme)</strong></div>
+            <div><span style="color: var(--text-subtle);">Description:</span> <strong style="color: var(--text-primary);">UI/UX System Design</strong></div>
+            <div><span style="color: var(--text-subtle);">HSN/SAC:</span> <strong style="color: var(--text-primary);">998311</strong></div>
+            <div><span style="color: var(--text-subtle);">Quantity:</span> <strong style="color: var(--text-primary);">1</strong></div>
+            <div><span style="color: var(--text-subtle);">Rate:</span> <strong style="color: var(--text-primary);">₹50,000</strong></div>
+            <div><span style="color: var(--text-subtle);">GST Rate:</span> <strong style="color: var(--success);">18% (Auto-Split)</strong></div>
+          </div>
+          <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <span style="background: rgba(99,102,241,0.1); color: var(--primary); padding: 8px 16px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; border: 1px solid rgba(99,102,241,0.2);">Action: Menu → Issue & Log Invoice</span>
+            <span style="color: var(--success); font-size: 0.78rem; display: flex; align-items: center;">✓ Generates PDF + Logs Row + Updates Next Inv #</span>
+          </div>
+        </div>
+      `,
+      dash: `
+        <div class="dash-stat-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+          <div class="dash-stat-card">
+            <div class="dash-stat-label">Total Revenue (B2B)</div>
+            <div class="dash-stat-value" style="color: var(--text-primary);" data-counter="205000" data-prefix="₹" data-suffix="">₹0</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="dash-stat-label">Total GST Collected</div>
+            <div class="dash-stat-value" style="color: var(--success);" data-counter="36900" data-prefix="₹" data-suffix="">₹0</div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="dash-stat-label">Sec 44ADA Presumptive (50%)</div>
+            <div class="dash-stat-value" style="color: var(--text-primary);" data-counter="102500" data-prefix="₹" data-suffix="">₹0</div>
+          </div>
+        </div>
+      `,
+      tpl: `
+        <div style="border: 1px solid rgba(255,255,255,0.08); padding: 28px; border-radius: 16px; font-size: 0.88rem;">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 16px; flex-wrap: wrap; gap: 16px;">
+            <div><strong style="color: var(--text-primary); font-size: 1.1rem;">TAX INVOICE</strong><br><span style="color: var(--text-subtle); font-size: 0.85rem;">Supplier: Bhavesh Singh (Veyo)</span></div>
+            <div style="text-align: right;"><span style="color: var(--text-primary);">Invoice: INV-2026-001</span><br><span style="color: var(--text-subtle); font-size: 0.85rem;">Place of Supply: 27-Maharashtra</span></div>
+          </div>
+          <div style="margin-top: 16px; color: var(--text-subtle); font-size: 0.82rem; line-height: 1.65;">
+            Clean unmerged-cell template structured for Drive PDF exporter. Eliminates Apps Script table alignment glitches.
+          </div>
+        </div>
+      `,
+      gstr1: `
+        <div style="background: rgba(0,0,0,0.25); padding: 24px; border-radius: 16px; font-family: 'SF Mono', SFMono-Regular, ui-monospace, monospace; font-size: 0.78rem; color: var(--text-muted); overflow-x: auto; border: 1px solid rgba(255,255,255,0.06);">
+          <pre style="margin:0;line-height:1.7;">{
+  <span style="color:var(--secondary);">"gstin"</span>: <span style="color:var(--success);">"27XXXXX1234F1Z5"</span>,
+  <span style="color:var(--secondary);">"fp"</span>: <span style="color:var(--success);">"042026"</span>,
+  <span style="color:var(--secondary);">"b2b"</span>: [
+    {
+      <span style="color:var(--secondary);">"ctin"</span>: <span style="color:var(--success);">"07AABCH5678K1Z2"</span>,
+      <span style="color:var(--secondary);">"inv"</span>: [
+        {
+          <span style="color:var(--secondary);">"inum"</span>: <span style="color:var(--success);">"INV-2026-002"</span>,
+          <span style="color:var(--secondary);">"idt"</span>: <span style="color:var(--success);">"12-04-2026"</span>,
+          <span style="color:var(--secondary);">"val"</span>: <span style="color:#f59e0b;">141600.0</span>,
+          <span style="color:var(--secondary);">"pos"</span>: <span style="color:var(--success);">"07"</span>,
+          <span style="color:var(--secondary);">"rchrg"</span>: <span style="color:var(--success);">"N"</span>,
+          <span style="color:var(--secondary);">"itms"</span>: [...]
+        }
+      ]
+    }
+  ]
+}</pre>
+        </div>
+      `
+    };
+
+    function switchSheetTab(tabKey, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const body = document.getElementById('sheet-tab-body');
+      body.style.animation = 'none';
+      body.offsetHeight; /* trigger reflow */
+      body.style.animation = '';
+      body.innerHTML = sheetData[tabKey];
+
+      /* Re-observe dashboard counters if dash tab selected */
+      if (tabKey === 'dash') {
+        dashCountersAnimated = false;
+        const dashCards = body.querySelectorAll('[data-counter]');
+        if (dashCards.length > 0) {
+          dashObserver.observe(body);
+        }
+      }
+    }
+
+    /* ── INIT ── */
+    runTaxCalculation();
+    switchSheetTab('log', document.querySelector('.tab-btn'));
+
+    /* ════ CONSTELLATION GRID INTERACTIVE BACKGROUND ENGINE ════ */
+    (function initConstellation() {
+      const canvas = document.getElementById('constellation-bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) return;
+
+      let width = 0;
+      let height = 0;
+      let animationFrameId;
+
+      const mouse = {
+        x: -1000,
+        y: -1000,
+        prevX: -1000,
+        prevY: -1000,
+        vx: 0,
+        vy: 0,
+        radius: 220,
+      };
+
+      let nodes = [];
+
+      function handleResize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.scale(dpr, dpr);
+        initNodes();
+      }
+
+      function initNodes() {
+        nodes = [];
+        const spacing = 55;
+        const cols = Math.ceil(width / spacing) + 1;
+        const rows = Math.ceil(height / spacing) + 1;
+
+        for (let i = 0; i < cols; i++) {
+          for (let j = 0; j < rows; j++) {
+            const x = i * spacing;
+            const y = j * spacing;
+            nodes.push({
+              x: x,
+              y: y,
+              vx: 0,
+              vy: 0,
+              baseX: x,
+              baseY: y,
+              radius: Math.random() * 1.2 + 1.2,
+              label: (i * 7).toString(16).toUpperCase() + ':' + (j * 11).toString(16).toUpperCase(),
+              pulse: Math.random() * Math.PI * 2,
+            });
+          }
+        }
+      }
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener('mouseleave', () => {
+        mouse.x = -1000;
+        mouse.y = -1000;
+      });
+
+      handleResize();
+
+      let lastTime = performance.now();
+      const SPRING_K = 18;
+      const DAMPING = 0.82;
+      const MAX_CONN_DIST = 75;
+      const MAX_CONN_DIST_SQ = MAX_CONN_DIST * MAX_CONN_DIST;
+
+      function render(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        mouse.vx = (mouse.x - mouse.prevX) / (dt * 1000 || 1);
+        mouse.vy = (mouse.y - mouse.prevY) / (dt * 1000 || 1);
+        mouse.prevX = mouse.x;
+        mouse.prevY = mouse.y;
+
+        const speed = Math.sqrt(mouse.vx * mouse.vx + mouse.vy * mouse.vy);
+
+        // Deep cosmos dark background with slate tint
+        ctx.fillStyle = '#06070a';
+        ctx.fillRect(0, 0, width, height);
+
+        // Update physics
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.pulse += dt * 3;
+
+          const dx = mouse.x - n.x;
+          const dy = mouse.y - n.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < mouse.radius && dist > 0) {
+            const power = 1 - dist / mouse.radius;
+            const force = power * (1500 + speed * 150);
+            const angle = Math.atan2(dy, dx);
+            n.vx -= Math.cos(angle) * force * dt;
+            n.vy -= Math.sin(angle) * force * dt;
+          }
+
+          const homeDx = n.baseX - n.x;
+          const homeDy = n.baseY - n.y;
+          n.vx += homeDx * SPRING_K * dt;
+          n.vy += homeDy * SPRING_K * dt;
+
+          n.vx *= DAMPING;
+          n.vy *= DAMPING;
+
+          n.x += n.vx * dt * 60;
+          n.y += n.vy * dt * 60;
+        }
+
+        // Draw connections
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const n2 = nodes[j];
+            const ndx = n.x - n2.x;
+            const ndy = n.y - n2.y;
+            const distSq = ndx * ndx + ndy * ndy;
+
+            if (distSq < MAX_CONN_DIST_SQ) {
+              const nDist = Math.sqrt(distSq);
+              const alpha = (1 - nDist / MAX_CONN_DIST) * 0.16;
+              ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(n2.x, n2.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Render nodes & radar rings
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          const dx = mouse.x - n.x;
+          const dy = mouse.y - n.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const isNear = dist < mouse.radius;
+
+          const baseAlpha = isNear ? 0.95 : 0.22 + Math.sin(n.pulse) * 0.08;
+          ctx.fillStyle = isNear ? `rgba(56, 189, 248, ${baseAlpha})` : `rgba(255, 255, 255, ${baseAlpha})`;
+
+          const currentRadius = isNear ? n.radius * 2.1 : n.radius + Math.sin(n.pulse) * 0.3;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, Math.max(0.5, currentRadius), 0, Math.PI * 2);
+          ctx.fill();
+
+          if (dist < 90) {
+            const pulseRing = ((n.pulse * 20) % 30) + 4;
+            const ringAlpha = (1 - pulseRing / 34) * 0.45;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${ringAlpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, pulseRing, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.font = '8px ui-monospace, SFMono-Regular, Consolas, monospace';
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.fillText(n.label, n.x + 10, n.y - 10);
+          }
+        }
+
+        animationFrameId = requestAnimationFrame(render);
+      }
+
+      animationFrameId = requestAnimationFrame(render);
+    })();
+
+    /* ════ DRAGGABLE WIDGET GRID TELEMETRY & INTERACTION ════ */
+    (function initDraggableWidgets() {
+      const container = document.getElementById('draggable-grid-container');
+      if (!container) return;
+
+      /* Populate simulated live widgets */
+      // 1. Heatmap for Runs
+      const heatmapWrap = document.getElementById('runs-heatmap-wrap');
+      if (heatmapWrap) {
+        for (let r = 0; r < 5; r++) {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = 'heatmap-row';
+          for (let c = 0; c < 32; c++) {
+            const cell = document.createElement('span');
+            cell.className = 'heat-cell';
+            const rnd = Math.random();
+            if (rnd > 0.85) cell.classList.add('l4');
+            else if (rnd > 0.6) cell.classList.add('l3');
+            else if (rnd > 0.35) cell.classList.add('l2');
+            else if (rnd > 0.15) cell.classList.add('l1');
+            rowDiv.appendChild(cell);
+          }
+          heatmapWrap.appendChild(rowDiv);
+        }
+      }
+
+      // 2. Health 30-day strip
+      const healthStrip = document.getElementById('uptime-bars-strip');
+      if (healthStrip) {
+        for (let i = 0; i < 30; i++) {
+          const bar = document.createElement('span');
+          bar.style.flex = '1';
+          bar.style.borderRadius = '1.5px';
+          bar.style.background = (i === 12 || i === 24) ? 'rgba(245, 158, 11, 0.8)' : 'rgba(255, 255, 255, 0.15)';
+          healthStrip.appendChild(bar);
+        }
+      }
+
+      // 3. Cost Sparkline
+      const sparkline = document.getElementById('cost-sparkline');
+      if (sparkline) {
+        const heights = [40, 55, 45, 70, 60, 80, 65, 75, 90, 85, 70, 95, 88, 100];
+        heights.forEach((h, idx) => {
+          const col = document.createElement('span');
+          col.className = 'cost-bar-col' + (idx === heights.length - 1 ? ' active' : '');
+          col.style.height = h + '%';
+          sparkline.appendChild(col);
+        });
+      }
+
+      // 4. Live Traces List
+      const tracesList = document.getElementById('live-traces-list');
+      const sampleTraces = [
+        { id: 'tr_4a8f92', desc: 'INV-2026-003 PDF Generated', time: '142ms', ok: true },
+        { id: 'tr_9c1b3e', desc: 'GSTR-1 JSON B2B Exported', time: '98ms', ok: true },
+        { id: 'tr_2d7e4a', desc: 'Gmail Dispatch: Acme Corp', time: '310ms', ok: true },
+      ];
+      function renderTraces() {
+        if (!tracesList) return;
+        tracesList.innerHTML = '';
+        sampleTraces.forEach(t => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(255,255,255,0.02);border-radius:6px;';
+          row.innerHTML = `
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span style="width:6px;height:6px;border-radius:50%;background:#10b981;"></span>
+              <code style="color:#38bdf8;font-size:0.75rem;">${t.id}</code>
+              <span style="color:#f8fafc;">${t.desc}</span>
+            </span>
+            <span style="color:#64748b;font-variant-numeric:tabular-nums;">${t.time}</span>
+          `;
+          tracesList.appendChild(row);
+        });
+      }
+      renderTraces();
+
+      // Simulated periodic telemetry tick
+      let tick = 0;
+      setInterval(() => {
+        tick++;
+        const runsEl = document.getElementById('val-runs-total');
+        if (runsEl) {
+          const count = 24 + (tick % 7);
+          runsEl.innerHTML = `${count}<span class="tile-unit">invoices logged</span>`;
+        }
+      }, 3500);
+
+      /* Drag and Drop Reordering */
+      let draggedItem = null;
+
+      function bindDragEvents(item) {
+        item.addEventListener('dragstart', (e) => {
+          draggedItem = item;
+          item.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', item.getAttribute('data-widget-id'));
+        });
+
+        item.addEventListener('dragend', () => {
+          if (draggedItem) draggedItem.classList.remove('dragging');
+          draggedItem = null;
+          document.querySelectorAll('.widget-tile').forEach(el => el.classList.remove('drag-over'));
+          saveWidgetOrder();
+        });
+
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          if (item !== draggedItem) {
+            item.classList.add('drag-over');
+          }
+        });
+
+        item.addEventListener('dragleave', () => {
+          item.classList.remove('drag-over');
+        });
+
+        item.addEventListener('drop', (e) => {
+          e.preventDefault();
+          item.classList.remove('drag-over');
+          if (draggedItem && draggedItem !== item) {
+            const allItems = [...container.querySelectorAll('.widget-tile')];
+            const draggedIndex = allItems.indexOf(draggedItem);
+            const targetIndex = allItems.indexOf(item);
+
+            if (draggedIndex < targetIndex) {
+              container.insertBefore(draggedItem, item.nextSibling);
+            } else {
+              container.insertBefore(draggedItem, item);
+            }
+            saveWidgetOrder();
+          }
+        });
+      }
+
+      document.querySelectorAll('.widget-tile').forEach(bindDragEvents);
+
+      function saveWidgetOrder() {
+        const order = [...container.querySelectorAll('.widget-tile')].map(el => el.getAttribute('data-widget-id'));
+        localStorage.setItem('indieos_widget_order', JSON.stringify(order));
+      }
+
+      // Restore saved order if available
+      try {
+        const saved = JSON.parse(localStorage.getItem('indieos_widget_order'));
+        if (Array.isArray(saved)) {
+          saved.forEach(id => {
+            const el = container.querySelector(`[data-widget-id="${id}"]`);
+            if (el) container.appendChild(el);
+          });
+        }
+      } catch (err) {}
+
+      window.resetWidgetLayout = function() {
+        localStorage.removeItem('indieos_widget_order');
+        const defaultOrder = ['runs', 'health', 'cost', 'failures', 'traces', 'evals', 'tools', 'models'];
+        defaultOrder.forEach(id => {
+          const el = container.querySelector(`[data-widget-id="${id}"]`);
+          if (el) container.appendChild(el);
+        });
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank You for Your Order — IndieOS Compliance OS</title>
+  <meta name="description" content="Thank you for purchasing IndieOS Compliance OS. Here are your access links, Google Sheet copy link, and setup guide.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a1a; --bg-secondary: #111128; --bg-card: #161636;
+      --accent: #6c63ff; --accent-light: #8b83ff; --accent-glow: rgba(108, 99, 255, 0.25);
+      --green: #10b981; --green-glow: rgba(16, 185, 129, 0.25);
+      --text: #f0f0f5; --text-secondary: #a0a0b8; --text-muted: #6b6b80;
+      --border: rgba(255,255,255,0.06);
+      --radius: 16px;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; overflow-x: hidden; }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 16px 0;
+      backdrop-filter: blur(20px); background: rgba(10,10,26,0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-back { color: var(--accent-light); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .container { max-width: 840px; margin: 0 auto; padding: 0 24px; }
+    
+    .hero {
+      padding: 140px 0 40px; text-align: center;
+    }
+    .success-badge {
+      display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px;
+      border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--green); font-size: 2rem; margin-bottom: 24px; box-shadow: 0 0 30px var(--green-glow);
+    }
+    .hero h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px; }
+    .hero p { color: var(--text-secondary); font-size: 1.05rem; max-width: 580px; margin: 0 auto 32px; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 32px; margin-bottom: 24px; position: relative; overflow: hidden;
+    }
+    .card-accent-border {
+      border-color: rgba(108, 99, 255, 0.4);
+      box-shadow: 0 0 40px rgba(108, 99, 255, 0.1);
+    }
+    .card h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .step-number {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
+      color: #fff; font-size: 0.85rem; font-weight: 700;
+    }
+    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.7; }
+    
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px; border-radius: 50px; font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; transition: all 0.3s ease; cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none;
+    }
+    .btn-primary:hover {
+      background: var(--accent-light); box-shadow: 0 0 25px var(--accent-glow); transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.12); transform: translateY(-2px);
+    }
+    .button-group { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+    .info-box {
+      background: rgba(108, 99, 255, 0.08); border-left: 3px solid var(--accent);
+      padding: 16px 20px; border-radius: 8px; margin-top: 20px;
+    }
+    .info-box p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+
+    .checklist-list {
+      list-style: none; margin: 16px 0;
+    }
+    .checklist-list li {
+      position: relative; padding-left: 28px; margin-bottom: 12px; font-size: 0.92rem; color: var(--text-secondary);
+    }
+    .checklist-list li::before {
+      content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: bold;
+    }
+
+    footer {
+      text-align: center; padding: 60px 0; border-top: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.85rem; margin-top: 40px;
+    }
+    footer a { color: var(--text-secondary); text-decoration: none; margin: 0 10px; }
+    footer a:hover { color: var(--accent-light); }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container">
+      <a href="index.html" class="nav-logo">Indie<span>OS</span></a>
+      <a href="index.html" class="nav-back">← Back to Home</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="hero">
+      <div class="success-badge">✓</div>
+      <h1>Order Successful!</h1>
+      <p>Thank you for purchasing IndieOS Compliance OS. Your toolkit is ready to access below.</p>
+    </div>
+
+    <!-- Step 1: Make a copy of Google Sheet -->
+    <div class="card card-accent-border">
+      <h2><span class="step-number">1</span> Copy Your Google Sheet Engine</h2>
+      <p>Click below to make your own private copy of the complete GST Invoice Engine workbook. All tabs (SETTINGS, CLIENTS, INVOICE_GEN, INVOICE_LOG, GSTR1_EXPORT, DASHBOARD, TEMPLATE_INVOICE) and Apps Script code are already linked.</p>
+      <div class="button-group">
+        <a href="https://docs.google.com/spreadsheets/d/1k5xzl4of1rFWsJ7WXG5U7xhCEsWKwqSGI6o-vVwD33U/copy" target="_blank" rel="noopener" class="btn btn-primary">
+          Open &amp; Copy Google Sheet ↗
+        </a>
+      </div>
+      <div class="info-box">
+        <p><strong>Note:</strong> When you first open your copy and run the <em>Invoice Engine</em> menu, Google will request standard authorization permissions to access your Drive and Gmail services. This runs 100% on your own Google account.</p>
+      </div>
+    </div>
+
+    <!-- Step 2: Documentation & Help Center -->
+    <div class="card">
+      <h2><span class="step-number">2</span> Setup &amp; Onboarding Guide</h2>
+      <p>Follow our comprehensive step-by-step setup guide covering business settings, client management, one-click invoice generation, PDF exports, and GSTR-1 review.</p>
+      <div class="button-group">
+        <a href="faq.html" class="btn btn-secondary">Open Help Center &amp; FAQ →</a>
+        <a href="index.html#demo" class="btn btn-secondary">Watch Video Demo →</a>
+      </div>
+    </div>
+
+    <!-- Step 3: Bonus Lead Magnet Tax Checklist -->
+    <div class="card">
+      <h2><span class="step-number">3</span> Bonus: Freelancer Tax Survival Checklist (FY 2025-26)</h2>
+      <p>Get instant access to the comprehensive freelancer tax checklist covering Section 44ADA presumptive taxation, quarterly advance tax schedules, GST thresholds, and allowable business deductions.</p>
+      <div class="button-group">
+        <a href="https://docs.google.com/document/d/1_6-675S8y9u3dgsspd7ZegOtYUTuNIQRqpeb9METPtk/export?format=pdf" target="_blank" rel="noopener" class="btn btn-secondary">
+          Download PDF Version ⤓
+        </a>
+        <a href="https://docs.google.com/document/d/1_6-675S8y9u3dgsspd7ZegOtYUTuNIQRqpeb9METPtk/edit?usp=sharing" target="_blank" rel="noopener" class="btn btn-secondary">
+          View in Google Docs ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Step 4: License & Support -->
+    <div class="card">
+      <h2><span class="step-number">4</span> License Activation &amp; Support</h2>
+      <p>Your 1-year license is provisioned for the purchaser's Google account. If your sheet prompts you with a license message or you wish to authorize a different email, simply reach out to our dedicated support.</p>
+      <ul class="checklist-list">
+        <li>1-year license validity with continuous script updates.</li>
+        <li>Priority email support directly from the developer.</li>
+        <li>Zero monthly subscription fees.</li>
+      </ul>
+      <div class="info-box">
+        <p>Need support or activation help? Contact us directly:<br>
+        📧 Office: <a href="mailto:support@veyo.shop" style="color: var(--accent-light);">support@veyo.shop</a> &middot; ✉️ Founder: <a href="mailto:bhaveshsingh3783@gmail.com" style="color: var(--accent-light);">bhaveshsingh3783@gmail.com</a> &middot; 📞 Phone / WhatsApp: <a href="tel:+918269622993" style="color: #10b981;">+91 8269622993</a></p>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2026 IndieOS by Bhavesh Singh &middot; Office: <a href="mailto:support@veyo.shop">support@veyo.shop</a> &middot; Phone: <a href="tel:+918269622993">+91 8269622993</a></p>
+      <div style="margin-top: 10px;">
+        <a href="index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="legal.html">Terms &amp; Policies</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

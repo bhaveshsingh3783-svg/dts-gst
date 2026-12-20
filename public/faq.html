@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Center &amp; FAQ — IndieOS GST Invoicing Engine</title>
+  <meta name="description" content="Help center and FAQ for IndieOS universal GST Invoicing Engine. Setup guidance, Google Sheet real-time sync, Notion workspace bonus, and tax compliance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0b0b0c; --bg-secondary: #111116; --bg-card: rgba(255,255,255,0.03);
+      --accent: #6366f1; --accent-light: #818cf8;
+      --text: #f0f0f5; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --border: rgba(255,255,255,0.08);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; overflow-x: hidden; }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 16px 0;
+      backdrop-filter: blur(20px); background: rgba(11,11,12,0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-back { color: var(--accent-light); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+    .page-header { padding: 140px 0 60px; text-align: center; }
+    .page-header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; }
+    .page-header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+    .help-content { padding-bottom: 80px; }
+    .help-section { margin-bottom: 48px; }
+    .help-section h2 {
+      font-size: 1.3rem; font-weight: 700; color: var(--accent-light);
+      margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .help-item {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 12px; overflow: hidden; transition: border-color 0.3s;
+    }
+    .help-item:hover { border-color: rgba(99,102,241,0.3); }
+    .help-q {
+      width: 100%; padding: 18px 20px; background: none; border: none;
+      color: var(--text); font-size: 0.95rem; font-weight: 600; text-align: left;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      font-family: inherit; transition: color 0.2s;
+    }
+    .help-q:hover { color: var(--accent-light); }
+    .help-q .icon { font-size: 1.2rem; color: var(--accent); transition: transform 0.3s; flex-shrink: 0; margin-left: 12px; }
+    .help-a { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .help-a p {
+      padding: 0 20px 18px; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;
+    }
+    .help-item.active .help-a { max-height: 500px; }
+    .help-item.active .icon { transform: rotate(45deg); }
+
+    .contact-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 40px; text-align: center; margin-top: 48px;
+    }
+    .contact-box h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 12px; }
+    .contact-box p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; }
+    .contact-email {
+      display: inline-block; padding: 12px 28px; background: var(--accent);
+      color: #fff; font-weight: 600; font-size: 0.9rem; border-radius: 50px;
+      text-decoration: none; transition: all 0.3s;
+    }
+    .contact-email:hover { background: var(--accent-light); box-shadow: 0 0 25px rgba(99,102,241,0.3); }
+
+    footer {
+      padding: 40px 0; background: var(--bg-secondary); border-top: 1px solid var(--border);
+      text-align: center; font-size: 0.8rem; color: var(--text-muted);
+    }
+    footer a { color: var(--accent-light); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="/" class="nav-logo">Indie<span>OS</span></a>
+      <a href="/" class="nav-back">&larr; Back to Home</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1>Help Center &amp; FAQ</h1>
+    <p>Setup guidance, privacy architecture, real-time Google Sheet sync, and tax compliance</p>
+  </div>
+
+  <div class="container help-content">
+
+    <div class="help-section">
+      <h2>Frequently Asked Questions</h2>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">Who is IndieOS built for?<span class="icon">+</span></button>
+        <div class="help-a"><p>IndieOS is built for every Indian business that needs GST-compliant invoicing — freelancers, agencies, consultants, startups, sole proprietors, partnerships, private limited companies, e-commerce sellers, manufacturers, and service providers. If you have a GSTIN or need to generate invoices, IndieOS works for you.</p></div>
+      </div>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">Where is my financial data stored?<span class="icon">+</span></button>
+        <div class="help-a"><p>Your data is stored EXCLUSIVELY in your own personal Google Sheet inside your own Google Drive. When you sign in through our dashboard and create an invoice, it writes directly to your Sheet in real-time via the Google Sheets API. We never store, cache, or transmit your invoice data on our servers. You maintain 100% ownership and control.</p></div>
+      </div>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">How does the real-time sync work?<span class="icon">+</span></button>
+        <div class="help-a"><p>After signing in with your Google account, our dashboard connects to your personal Google Sheet via OAuth. Every invoice you create from the web interface is appended directly to your Sheet's INVOICE_GEN tab instantly. You can open your Google Sheet at any time and see the data there immediately.</p></div>
+      </div>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">What is the Notion workspace template?<span class="icon">+</span></button>
+        <div class="help-a"><p>The Notion workspace is a bonus business management template included with your purchase. It provides structured pages for client management, project tracking, expense logging, and business planning. It works alongside your Google Sheet engine but your actual invoice data always stays in your Sheet.</p></div>
+      </div>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">Does IndieOS file my tax returns automatically?<span class="icon">+</span></button>
+        <div class="help-a"><p>No. IndieOS prepares invoice log records and formats a GSTR-1 JSON draft ready for the government offline utility. You remain responsible for reviewing and filing through the official GST portal or with your Chartered Accountant.</p></div>
+      </div>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">Does this replace hiring a Chartered Accountant?<span class="icon">+</span></button>
+        <div class="help-a"><p>No. It is an operational automation tool that saves hours of manual data entry for any business size. We always advise consulting a qualified CA for statutory filing and audit compliance.</p></div>
+      </div>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">How do I access the product?<span class="icon">+</span></button>
+        <div class="help-a"><p>Sign in with Google to access the full web dashboard, create invoices that sync to your Sheet in real-time, open the Notion workspace template, download the tax checklist, and view the setup guide.</p></div>
+      </div>
+
+      <div class="help-item">
+        <button class="help-q" onclick="toggle(this)">Can I reach out for support?<span class="icon">+</span></button>
+        <div class="help-a"><p>Yes. Direct founder support via WhatsApp/Phone (+91 8269622993) and email (support@veyo.shop / bhaveshsingh3783@gmail.com).</p></div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="contact-box">
+      <h3>Need direct assistance?</h3>
+      <p>Have questions about your setup, licensing, or GST invoice configuration? Contact founder &amp; support directly:</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px;">
+        <a href="mailto:support@veyo.shop" class="contact-email">📧 Office: support@veyo.shop</a>
+        <a href="mailto:bhaveshsingh3783@gmail.com" class="contact-email" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);">✉️ Founder: bhaveshsingh3783@gmail.com</a>
+        <a href="tel:+918269622993" class="contact-email" style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); color: #10b981;">📞 +91 8269622993</a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 IndieOS by Bhavesh Singh &middot; Office: <a href="mailto:support@veyo.shop">support@veyo.shop</a> &middot; Phone: <a href="tel:+918269622993">+91 8269622993</a> &middot; <a href="/">Home</a> &middot; <a href="/dashboard">Dashboard</a> &middot; <a href="/legal.html">Legal</a></p>
+  </footer>
+
+  <script>
+    function toggle(btn) { btn.closest('.help-item').classList.toggle('active'); }
+  </script>
+</body>
+</html>
