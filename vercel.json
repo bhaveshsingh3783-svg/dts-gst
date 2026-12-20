@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/workshop",
+      "destination": "https://www.google.com/maps/search/DTS%20CNG%20Cylinder%20Testing%20Station/@23.0887131,75.96369063,17z?hl=en",
+      "permanent": false
+    },
+    {
+      "source": "/office",
+      "destination": "https://maps.app.goo.gl/ezEC6tZv7HmHQFSG6",
+      "permanent": false
+    }
+  ]
+}
